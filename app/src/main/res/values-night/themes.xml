@@ -1,0 +1,25 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your dark theme here. -->
+         <item name="colorPrimary">#3B82F6</item>
+        <item name="buttonStyle">@style/CustomButtonStyleN</item>
+
+    </style>
+
+    <style name="CustomButtonStyleN">
+        <item name="android:background">#3B82F6</item> <!-- Button background color -->
+        <item name="android:textColor">#FFFFFF</item> <!-- Button text color -->
+        <item name="android:padding">10dp</item> <!-- Optional: add padding for better appearance -->
+    </style>
+
+    <color name="mainContainerColor">#0F172A</color>
+    <color name="subContainerColor">#1E293B</color>
+
+    <!-- NoActionBar variant for Splash -->
+    <style name="Theme.HttpDBasic.NoActionBar" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#3784D1</item>
+    </style>
+
+
+</resources>

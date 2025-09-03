@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="your_button_color">#5A5A5C</color>
+    <color name="my_light_primary">#5A5A5C</color>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Filewave</string>
+    <string name="select_file">Select File</string>
+    <string name="select_a_file">Select a File</string>
+    <string name="start">Start</string>
+    <string name="get_started">Get Started</string>
+    <string name="access_at_null">Access at : null</string>
+    <string name="qr_code">QR Code</string>
+</resources>
