@@ -94,12 +94,15 @@ public class MainActivity extends AppCompatActivity {
                         // update UI: show filenames (or count)
                         if (!selectedFileUris.isEmpty()) {
                             fileNameTextView.setText(formatFileNames(selectedFileUris));
-                            // keep compatibility with existing MyWebServer API:
+                            // Update the server file list if running
                             if (webServer != null) {
-                                webServer.setSelectedFileUri(selectedFileUris.get(0)); // first file served by default
+                                webServer.setSelectedFileUris(new ArrayList<>(selectedFileUris));
                             }
                         } else {
                             fileNameTextView.setText("No file selected");
+                            if (webServer != null) {
+                                webServer.setSelectedFileUris(new ArrayList<>(selectedFileUris));
+                            }
                         }
                     }
                 });
@@ -217,11 +220,9 @@ public class MainActivity extends AppCompatActivity {
             if (ipAddress != null) {
                 try {
                     webServer = new MyWebServer(this);
+                    // Pass the full file list to the server
+                    webServer.setSelectedFileUris(new ArrayList<>(selectedFileUris));
                     webServer.start();
-                    // keep compatibility: set first file if available
-                    if (!selectedFileUris.isEmpty()) {
-                        webServer.setSelectedFileUri(selectedFileUris.get(0));
-                    }
                     statusTextView.setText("Server is running!");
                     int port = webServer.getListeningPort(); // Get the random port
                     String url = "http://" + ipAddress + ":" + port;
