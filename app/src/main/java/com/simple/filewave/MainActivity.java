@@ -1,6 +1,7 @@
 package com.simple.filewave;
 
 import android.annotation.SuppressLint;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -28,13 +29,16 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private Button selectFileButton;
     private Button startStopServerButton;
     private TextView fileNameTextView;
     private MyWebServer webServer;
-    private Uri selectedFileUri;
+    // changed: support multiple files
+    private List<Uri> selectedFileUris = new ArrayList<>();
     private ImageView qrCodeImageView;
     private TextView statusTextView;
     private TextView ipTextView;
@@ -45,14 +49,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-
-//            getSupportActionBar().hide();
-
-
         setContentView(R.layout.activity_main);
 
         setLogoBasedOnTheme(); // ← Update logo on start
-
 
         // Initialize the UI elements
         selectFileButton = findViewById(R.id.selectID);
@@ -63,17 +62,44 @@ public class MainActivity extends AppCompatActivity {
         qrCodeImageView = findViewById(R.id.qrCodeImageView);
         qrContainer = findViewById(R.id.qrContainer);
 
-        // File picker
+        // File picker (multiple)
         ActivityResultLauncher<Intent> filePickerLauncher =
                 registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        selectedFileUri = result.getData().getData();
-                        if (selectedFileUri != null) {
-                            String fileName = getFileName(selectedFileUri);
-                            fileNameTextView.setText(fileName != null ? fileName : "Unknown File Name");
-                            if (webServer != null) {
-                                webServer.setSelectedFileUri(selectedFileUri);
+                        Intent data = result.getData();
+
+                        // clear previous selection
+                        selectedFileUris.clear();
+
+                        // multiple selected?
+                        ClipData clipData = data.getClipData();
+                        if (clipData != null) {
+                            for (int i = 0; i < clipData.getItemCount(); i++) {
+                                Uri uri = clipData.getItemAt(i).getUri();
+                                if (uri != null) {
+                                    selectedFileUris.add(uri);
+                                    // persist permission so you can use the URI later
+                                    takePersistablePermissionIfPossible(data, uri);
+                                }
                             }
+                        } else {
+                            // single file selected
+                            Uri uri = data.getData();
+                            if (uri != null) {
+                                selectedFileUris.add(uri);
+                                takePersistablePermissionIfPossible(data, uri);
+                            }
+                        }
+
+                        // update UI: show filenames (or count)
+                        if (!selectedFileUris.isEmpty()) {
+                            fileNameTextView.setText(formatFileNames(selectedFileUris));
+                            // keep compatibility with existing MyWebServer API:
+                            if (webServer != null) {
+                                webServer.setSelectedFileUri(selectedFileUris.get(0)); // first file served by default
+                            }
+                        } else {
+                            fileNameTextView.setText("No file selected");
                         }
                     }
                 });
@@ -105,9 +131,42 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openFileSelector(ActivityResultLauncher<Intent> filePickerLauncher) {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        // Use ACTION_OPEN_DOCUMENT so we can take persistable permissions
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         filePickerLauncher.launch(intent);
+    }
+
+    private void takePersistablePermissionIfPossible(Intent data, Uri uri) {
+        try {
+            final int takeFlags = data.getFlags()
+                    & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            getContentResolver().takePersistableUriPermission(uri, takeFlags);
+        } catch (SecurityException ignored) {
+            // If the provider doesn't allow persistable permission, ignore.
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String formatFileNames(List<Uri> uris) {
+        // show up to 3 names, then "and N more"
+        int showLimit = 3;
+        StringBuilder sb = new StringBuilder();
+        int count = uris.size();
+        for (int i = 0; i < Math.min(count, showLimit); i++) {
+            String name = getFileName(uris.get(i));
+            if (name == null) name = "Unknown";
+            sb.append(name);
+            if (i < Math.min(count, showLimit) - 1) sb.append(", ");
+        }
+        if (count > showLimit) {
+            sb.append(" and ").append(count - showLimit).append(" more");
+        } else if (count == 0) {
+            sb.append("No file selected");
+        }
+        return sb.toString();
     }
 
     private String getFileName(Uri uri) {
@@ -116,6 +175,7 @@ public class MainActivity extends AppCompatActivity {
             if (cursor != null && cursor.moveToFirst()) {
                 return cursor.getString(cursor.getColumnIndexOrThrow(android.provider.OpenableColumns.DISPLAY_NAME));
             }
+        } catch (Exception ignored) {
         }
         return null;
     }
@@ -158,8 +218,9 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     webServer = new MyWebServer(this);
                     webServer.start();
-                    if (selectedFileUri != null) {
-                        webServer.setSelectedFileUri(selectedFileUri);
+                    // keep compatibility: set first file if available
+                    if (!selectedFileUris.isEmpty()) {
+                        webServer.setSelectedFileUri(selectedFileUris.get(0));
                     }
                     statusTextView.setText("Server is running!");
                     int port = webServer.getListeningPort(); // Get the random port
@@ -206,10 +267,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-
         setLogoBasedOnTheme(); // ← Update logo on theme change
     }
-
 
     private void setLogoBasedOnTheme() {
         ImageView imageView = findViewById(R.id.imageView);
@@ -225,4 +284,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // If you want the list of selected URIs elsewhere, expose a getter
+    public List<Uri> getSelectedFileUris() {
+        return selectedFileUris;
+    }
 }
