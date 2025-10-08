@@ -1,105 +1,193 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mainContainerColor"
-    android:orientation="vertical"
     tools:context=".MainActivity">
 
-    <LinearLayout
+    <!-- Main content -->
+    <ScrollView
+        android:id="@+id/main"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@color/mainContainerColor"
         android:orientation="vertical">
-
-        <FrameLayout
-            android:layout_width="300dp"
-            android:layout_height="180dp"
-            android:layout_gravity="center">
-
-            <ImageView
-                android:id="@+id/imageView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-
-                android:scaleType="centerCrop"
-                app:srcCompat="@drawable/filewavelogol" />
-        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/subContainerColor"
-            android:orientation="vertical"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp"
-            android:gravity="center">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-
-            <Button
-                android:id="@+id/selectID"
-                android:layout_width="wrap_content"
+            <!-- Toolbar with hamburger menu -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/select_file"
-                android:textColor="@color/white" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="8dp"
+                tools:ignore="UseAppTint">
 
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="200sp"
-                android:layout_height="20sp"
-                android:layout_marginTop="20dp"
-                android:gravity="center"
-                android:text="@string/select_a_file" />
-
-            <Button
-                android:id="@+id/button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/start"
-                android:textColor="@color/white" />
+                <!-- Hamburger icon -->
+                <ImageButton
+                    android:id="@+id/hamburger_button"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_menu"
+                android:contentDescription="Menu" />
+<!--                android:tint="@color/black"-->
 
 
-            <TextView
-                android:id="@+id/networkStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/get_started" />
+                <TextView
+                    android:id="@+id/app_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="FileWave"
+                    android:textStyle="bold"
+                    android:textSize="21sp"
+                    android:layout_marginStart="12dp"
+                    />
+<!--                android:textColor="@color/black"-->
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/ip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/access_at_null"
-                android:layout_marginBottom="20dp"
+            <FrameLayout
+                android:layout_width="300dp"
+                android:layout_height="180dp"
+                android:layout_gravity="center">
 
+                <ImageView
+                    android:id="@+id/imageView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:scaleType="centerCrop"
+                    app:srcCompat="@drawable/filewavelogol" />
+            </FrameLayout>
 
-                />
-        </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/subContainerColor"
+                android:orientation="vertical"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:gravity="center">
 
-        <FrameLayout
-            android:id="@+id/qrContainer"
-            android:layout_width="280dp"
-            android:layout_height="280dp"
-            android:layout_gravity="center"
-            android:background="@color/subContainerColor"
-            android:layout_marginTop="40dp"
-            android:visibility="invisible">
+                <Button
+                    android:id="@+id/selectID"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/select_file"
+                    android:textColor="@color/white" />
 
-            <ImageView
-                android:id="@+id/qrCodeImageView"
-                android:layout_width="260dp"
-                android:layout_height="260dp"
-                android:contentDescription="@string/qr_code"
+                <TextView
+                    android:id="@+id/textView"
+                    android:layout_width="200sp"
+                    android:layout_height="20sp"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center"
+                    android:text="@string/select_a_file" />
+
+                <Button
+                    android:id="@+id/button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/start"
+                    android:textColor="@color/white" />
+
+                <TextView
+                    android:id="@+id/networkStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/get_started" />
+
+                <TextView
+                    android:id="@+id/ip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/access_at_null"
+                    android:layout_marginBottom="20dp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/qrContainer"
+                android:layout_width="280dp"
+                android:layout_height="280dp"
                 android:layout_gravity="center"
-                />
-        </FrameLayout>
+                android:background="@color/subContainerColor"
+                android:layout_marginTop="40dp"
+                android:visibility="invisible">
 
+                <ImageView
+                    android:id="@+id/qrCodeImageView"
+                    android:layout_width="260dp"
+                    android:layout_height="260dp"
+                    android:contentDescription="@string/qr_code"
+                    android:layout_gravity="center" />
+            </FrameLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Navigation drawer panel -->
+    <LinearLayout
+        android:id="@+id/nav_drawer"
+        android:layout_width="280dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@color/subContainerColor"
+        android:orientation="vertical"
+        android:paddingTop="48dp"
+        android:elevation="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Menu"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:padding="16dp"
+            android:textColor="@color/Menu" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/black"
+            android:alpha="0.14"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/nav_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="History"
+            android:padding="16dp"
+            android:textStyle="bold"
+            android:background="?android:attr/selectableItemBackground"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/Menu"/>
+        <!--            android:textColor="@color/black"-->
+
+
+        <Button
+            android:id="@+id/nav_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Help"
+            android:padding="16dp"
+            android:textStyle="bold"
+            android:background="?android:attr/selectableItemBackground"
+            android:textColor="@color/Menu"/>
+        <!--            android:textColor="@color/black"-->
+
+
+        <!-- Add more buttons here as needed -->
     </LinearLayout>
-</ScrollView>
+</androidx.drawerlayout.widget.DrawerLayout>

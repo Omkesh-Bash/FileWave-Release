@@ -20,6 +20,8 @@
 
     <color name="mainContainerColor">#F9FAFB</color>
     <color name="subContainerColor">#FFFFFF</color>
+    <color name="Menu">#000000</color>
+
 
     <!-- NoActionBar variant for Splash -->
     <style name="Theme.HttpDBasic.NoActionBar" parent="Theme.Material3.DayNight.NoActionBar">

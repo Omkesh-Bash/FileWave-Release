@@ -19,7 +19,9 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,6 +29,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -37,12 +40,18 @@ public class MainActivity extends AppCompatActivity {
     private Button startStopServerButton;
     private TextView fileNameTextView;
     private MyWebServer webServer;
-    // changed: support multiple files
     private List<Uri> selectedFileUris = new ArrayList<>();
     private ImageView qrCodeImageView;
     private TextView statusTextView;
     private TextView ipTextView;
     private FrameLayout qrContainer;
+
+    // Drawer references
+    private DrawerLayout drawerLayout;
+    private ImageButton hamburgerButton;
+    private LinearLayout navDrawer;
+    private Button navHistoryButton;
+    private Button navHelpButton;
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -51,9 +60,33 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
-        setLogoBasedOnTheme(); // ← Update logo on start
+        setLogoBasedOnTheme();
 
-        // Initialize the UI elements
+        // Drawer setup
+        drawerLayout = findViewById(R.id.drawer_layout);
+        hamburgerButton = findViewById(R.id.hamburger_button);
+        navDrawer = findViewById(R.id.nav_drawer);
+        navHistoryButton = findViewById(R.id.nav_history);
+        navHelpButton = findViewById(R.id.nav_help);
+
+        // Hamburger button opens drawer
+        hamburgerButton.setOnClickListener(v -> {
+            if (!drawerLayout.isDrawerOpen(navDrawer)) {
+                drawerLayout.openDrawer(navDrawer);
+            }
+        });
+
+        // Drawer buttons
+        navHistoryButton.setOnClickListener(v -> {
+            Toast.makeText(this, "History pressed (not implemented)", Toast.LENGTH_SHORT).show();
+            drawerLayout.closeDrawer(navDrawer);
+        });
+        navHelpButton.setOnClickListener(v -> {
+            Toast.makeText(this, "Help pressed (not implemented)", Toast.LENGTH_SHORT).show();
+            drawerLayout.closeDrawer(navDrawer);
+        });
+
+        // Initialize main UI elements
         selectFileButton = findViewById(R.id.selectID);
         startStopServerButton = findViewById(R.id.button);
         statusTextView = findViewById(R.id.networkStatus);
@@ -68,22 +101,18 @@ public class MainActivity extends AppCompatActivity {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Intent data = result.getData();
 
-                        // clear previous selection
                         selectedFileUris.clear();
 
-                        // multiple selected?
                         ClipData clipData = data.getClipData();
                         if (clipData != null) {
                             for (int i = 0; i < clipData.getItemCount(); i++) {
                                 Uri uri = clipData.getItemAt(i).getUri();
                                 if (uri != null) {
                                     selectedFileUris.add(uri);
-                                    // persist permission so you can use the URI later
                                     takePersistablePermissionIfPossible(data, uri);
                                 }
                             }
                         } else {
-                            // single file selected
                             Uri uri = data.getData();
                             if (uri != null) {
                                 selectedFileUris.add(uri);
@@ -91,10 +120,8 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
 
-                        // update UI: show filenames (or count)
                         if (!selectedFileUris.isEmpty()) {
                             fileNameTextView.setText(formatFileNames(selectedFileUris));
-                            // Update the server file list if running
                             if (webServer != null) {
                                 webServer.setSelectedFileUris(new ArrayList<>(selectedFileUris));
                             }
@@ -127,14 +154,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.menu_exit) {
-            finish(); // Close the app
+            finish();
             return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
     private void openFileSelector(ActivityResultLauncher<Intent> filePickerLauncher) {
-        // Use ACTION_OPEN_DOCUMENT so we can take persistable permissions
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
@@ -148,13 +174,11 @@ public class MainActivity extends AppCompatActivity {
                     & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             getContentResolver().takePersistableUriPermission(uri, takeFlags);
         } catch (SecurityException ignored) {
-            // If the provider doesn't allow persistable permission, ignore.
         } catch (Exception ignored) {
         }
     }
 
     private String formatFileNames(List<Uri> uris) {
-        // show up to 3 names, then "and N more"
         int showLimit = 3;
         StringBuilder sb = new StringBuilder();
         int count = uris.size();
@@ -220,11 +244,10 @@ public class MainActivity extends AppCompatActivity {
             if (ipAddress != null) {
                 try {
                     webServer = new MyWebServer(this);
-                    // Pass the full file list to the server
                     webServer.setSelectedFileUris(new ArrayList<>(selectedFileUris));
                     webServer.start();
                     statusTextView.setText("Server is running!");
-                    int port = webServer.getListeningPort(); // Get the random port
+                    int port = webServer.getListeningPort();
                     String url = "http://" + ipAddress + ":" + port;
                     ipTextView.setText("Access at: " + url);
                     Toast.makeText(this, "Server started at " + url, Toast.LENGTH_SHORT).show();
@@ -268,25 +291,30 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        setLogoBasedOnTheme(); // ← Update logo on theme change
+        setLogoBasedOnTheme();
     }
 
     private void setLogoBasedOnTheme() {
         ImageView imageView = findViewById(R.id.imageView);
-
         int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-
         if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
-            // Dark theme active → Use dark logo
             imageView.setImageResource(R.drawable.filewavelogod);
         } else {
-            // Light theme active → Use light logo
             imageView.setImageResource(R.drawable.filewavelogol);
         }
     }
 
-    // If you want the list of selected URIs elsewhere, expose a getter
     public List<Uri> getSelectedFileUris() {
         return selectedFileUris;
+    }
+
+    // Optional: handle back press to close drawer if open
+    @Override
+    public void onBackPressed() {
+        if (drawerLayout != null && drawerLayout.isDrawerOpen(navDrawer)) {
+            drawerLayout.closeDrawer(navDrawer);
+        } else {
+            super.onBackPressed();
+        }
     }
 }
